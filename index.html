@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>The Test Html Online</title>
+  <link rel="stylesheet" href="./style.css">
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dapur Virtual — Mie Ayam & Matcha</title>
+<style>
+:root{
+  --bg:#0f1113; --panel:#1b1c20; --muted:#97a0a8; --accent:#ff8a3c; --ok:#2ee07a; --danger:#ff5a6e;
+  --card:#17181b; --glass:rgba(255,255,255,0.04);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:#eef;text-align:center}
+header{position:sticky;top:0;z-index:20}
+.running{background:#060607;color:#16ff16;padding:8px 0;overflow:hidden}
+.running span{display:inline-block;padding-left:100%;white-space:nowrap;animation:marquee 12s linear infinite}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+
+.container{max-width:980px;margin:0 auto;padding:18px}
+.slide{display:none;min-height:calc(100vh - 86px);padding:18px}
+.slide.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.grid{display:grid;gap:16px}
+.choices{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:18px auto}
+.card{background:var(--card);border:1px solid rgba(255,255,255,0.03);padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.card.disabled{opacity:.55;filter:grayscale(1);pointer-events:none}
+.emoji{font-size:60px;margin:6px 0}
+.hint{color:var(--muted);margin-top:6px}
+
+.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{padding:10px 18px;border-radius:10px;border:none;background:var(--ok);color:#042; font-weight:700;cursor:pointer}
+.btn.alt{background:var(--accent);color:#210}
+.btn.ghost{background:#202227;color:#ddd}
+.btn.danger{background:var(--danger);color:#230}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.options{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.opt{background:var(--glass);padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+.opt.active{outline:2px solid rgba(46,224,122,.18);box-shadow:0 6px 20px rgba(46,224,122,.06)}
+
+.barwrap{width:min(760px,92%);margin:12px auto;border:2px solid rgba(255,255,255,0.08);border-radius:12px;overflow:hidden;height:22px;background:#0b0c0e}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,#1cff72,#34ff96);transition:width .28s ease}
+
+.small{font-size:0.92rem;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#101116;border:1px solid rgba(255,255,255,0.04);padding:10px 14px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:60;opacity:0;pointer-events:none;transition:all .18s}
+.toast.show{opacity:1;transform:translate(-50%,-6px)}
+.footer{opacity:.6;padding:12px;font-size:.9rem}
+kbd{background:#0b0b0b;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.03)}
+</style>
+</head>
+<body>
+<header>
+  <div class="running"><span>SELAMAT DATANG 🎉 🙏🙏. di dapur virtual</span></div>
+</header>
+
+<div class="container">
+  <!-- HOME -->
+  <section id="home" class="slide active">
+    <h1>🍳 Dapur Virtual</h1>
+    <p class="hint">Pilih menu yang ingin dibuat. Selesaikan satu per satu — setelah selesai tombol akan terkunci ✔️</p>
+
+    <div class="grid choices">
+      <div id="card-mie" class="card">
+        <div class="emoji" id="mie-emoji">🍜</div>
+        <h3>Mie Ayam <span id="mie-status">✅</span></h3>
+        <p class="small">Flow lengkap: bahan → cuci → tumis → rebus → plating</p>
+        <div class="row"><button id="start-mie" class="btn alt">Mulai Mie Ayam</button></div>
+      </div>
+
+      <div id="card-matcha" class="card">
+        <div class="emoji" id="matcha-emoji">🥛</div>
+        <h3>Matcha <span id="matcha-status">✅</span></h3>
+        <p class="small">Bubuk → susu pas → aduk sampai jadi 🍵</p>
+        <div class="row"><button id="start-matcha" class="btn alt">Mulai Matcha</button></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="final-wa-btn" class="btn ghost" disabled>📲 Kirim WhatsApp (selesaikan 2 menu)</button>
+    </div>
+  </section>
+
+  <!-- ========== MIE AYAM FLOW ========== -->
+  <section id="mie-1" class="slide">
+    <h2>🧺 Step 1 — Ambil Bahan</h2>
+    <p class="small">Klik bahan sampai semua tercentang, lalu Lanjut.</p>
+    <div class="options" id="mie-bahan">
+      <div class="opt" data-key="mie">🍜 Mie</div>
+      <div class="opt" data-key="ayam">🍗 Ayam</div>
+      <div class="opt" data-key="sawi">🥬 Sawi</div>
+      <div class="opt" data-key="bumbu">🧄 Bumbu</div>
+    </div>
+    <div class="row">
+      <button id="mie-1-next" class="btn">Lanjut</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <section id="mie-2" class="slide">
+    <h2>🚿 Step 2 — Cuci Ayam</h2>
+    <p class="small">Klik <kbd>Cuci</kbd> beberapa kali sampai bersih.</p>
+    <div class="emoji">🐔</div>
+    <div class="barwrap"><div class="bar" id="bar-cuci"></div></div>
+    <div class="row">
+      <button id="btn-cuci" class="btn">Cuci 🧼</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <section id="mie-3" class="slide">
+    <h2>🍳 Step 3 — Tumis Bumbu</h2>
+    <p class="small">Klik <kbd>Tumis</kbd> berkali-kali. Jika pelan, wangi menguap — harus cepat!</p>
+    <div class="emoji">🧄🔥</div>
+    <div class="barwrap"><div class="bar" id="bar-tumis"></div></div>
+    <div class="row">
+      <button id="btn-tumis" class="btn">Tumis 🔥</button>
+      <button id="btn-tumis-reset" class="btn danger">Gosong? Ulang</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <section id="mie-4" class="slide">
+    <h2>🍲 Step 4 — Rebus Mie</h2>
+    <p class="small">Klik <kbd>Rebus</kbd> sampai matang. Jangan diam lama, bisa turun suhunya.</p>
+    <div class="emoji">🍲</div>
+    <div class="barwrap"><div class="bar" id="bar-rebus"></div></div>
+    <div class="row">
+      <button id="btn-rebus" class="btn">Rebus ♨️</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <section id="mie-5" class="slide">
+    <h2>🍽️ Step 5 — Plating & Sajikan</h2>
+    <p class="small">Susun mie, ayam, sawi. Klik Sajikan untuk menyelesaikan.</p>
+    <div class="emoji" id="mie-bowl">🍜</div>
+    <div class="row">
+      <button id="btn-sajikan-mie" class="btn">Sajikan 🍜</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <!-- Mie Ayam - Slide Akhir (Makan) -->
+  <section id="mie-final" class="slide">
+    <h2>🍜 Mie Ayam — Siap Disantap</h2>
+    <p class="small">Level Kenyang penuh. Klik <kbd>Makan</kbd> untuk menyantap — indikator akan berkurang.</p>
+    <div class="barwrap"><div class="bar" id="bar-eat-mie" style="width:100%"></div></div>
+    <p id="mie-eat-text" class="small">Level Kenyang: 100%</p>
+    <div class="row">
+      <button id="btn-eat" class="btn">Makan 🍴</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <!-- ========== MATCHA FLOW ========== -->
+  <section id="mat-1" class="slide">
+    <h2>🍵 Step 1 — Tuang Bubuk Matcha</h2>
+    <p class="small">Klik Tuang sampai bubuk cukup.</p>
+    <div class="emoji" id="mat-emoji">🥛</div>
+    <div class="barwrap"><div class="bar" id="bar-bubuk"></div></div>
+    <div class="row">
+      <button id="btn-bubuk" class="btn">Tuang Bubuk 📦</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <section id="mat-2" class="slide">
+    <h2>🥛 Step 2 — Tuang Susu</h2>
+    <p class="small">Pilih jumlah susu (40–70 = pas). Kalau kebanyakan → tumpah dan ulang.</p>
+    <input id="milk-range" type="range" min="0" max="100" value="30" style="width:min(720px,90%)">
+    <div class="row">
+      <button id="btn-milk" class="btn">Tuang Susu</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <section id="mat-3" class="slide">
+    <h2>🌀 Step 3 — Aduk Matcha</h2>
+    <p class="small">Klik <kbd>Aduk</kbd> sampai berubah jadi matcha kental.</p>
+    <div class="emoji" id="cup-emoji">🥛</div>
+    <div class="barwrap"><div class="bar" id="bar-aduk"></div></div>
+    <div class="row">
+      <button id="btn-aduk" class="btn">Aduk 🌀</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <section id="mat-4" class="slide">
+    <h2>✨ Step 4 — Sajikan Matcha</h2>
+    <p class="small">Tambahkan es jika suka, lalu Sajikan.</p>
+    <div class="row">
+      <button id="btn-add-ice" class="btn ghost">Tambah Es ❄️</button>
+      <button id="btn-sajikan-mat" class="btn">Sajikan 🍵</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <!-- Matcha Final (Minum) -->
+  <section id="mat-final" class="slide">
+    <h2>🍵 Matcha — Siap Diminum</h2>
+    <p class="small">Level Segar penuh. Klik <kbd>Minum</kbd> untuk meneguk — indikator akan turun.</p>
+    <div class="barwrap"><div class="bar" id="bar-drink-mat" style="width:100%;background:linear-gradient(90deg,#7ed957,#2ea84a)"></div></div>
+    <p id="mat-drink-text" class="small">Level Segar: 100%</p>
+    <div class="row">
+      <button id="btn-drink" class="btn">Minum 🥤</button>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="final" class="slide">
+    <h2>🎉 Semua Menu Selesai!</h2>
+    <p class="small">Bagus! Kirim ringkasan ke WhatsApp temenmu.</p>
+    <div class="row">
+      <a id="wa-link" target="_blank"><button class="btn">📲 Kirim WhatsApp</button></a>
+      <button class="btn ghost" data-home>Beranda</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast">Hello</div>
+<div class="footer">© Dapur Virtual — mainin, jangan baper 😆</div>
+
+<script>
+/* --- helper --- */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+function show(id){ $$('.slide').forEach(x=>x.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function toast(msg, t=1100){ const el=$('#toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'), t); }
+
+/* --- state --- */
+let mieDone=false, matDone=false;
+let mieState = { bahan:new Set(), cuci:0, tumis:0, rebus:0 };
+let matState = { bubuk:0, milk:null, aduk:0, ice:false };
+
+/* --- home actions --- */
+$('#start-mie').onclick = ()=> { if(mieDone) return toast('Mie sudah selesai ✔️'); show('mie-1'); };
+$('#start-matcha').onclick = ()=> { if(matDone) return toast('Matcha sudah selesai ✔️'); show('mat-1'); };
+$$('[data-home]').forEach(b=>b.onclick = ()=> show('home'));
+
+/* --- MIE: bahan --- */
+$$('#mie-bahan .opt').forEach(opt=>{
+  opt.onclick = ()=>{
+    const key = opt.dataset.key;
+    if(opt.classList.toggle('active')) { mieState.bahan.add(key); }
+    else { mieState.bahan.delete(key); }
+  };
+});
+$('#mie-1-next').onclick = ()=>{
+  if(mieState.bahan.size < 4) return toast('Lengkapi semua bahan dulu 🧺');
+  show('mie-2');
+};
+
+/* --- MIE: cuci --- */
+$('#btn-cuci').onclick = ()=>{
+  mieState.cuci = Math.min(100, mieState.cuci + 18);
+  $('#bar-cuci').style.width = mieState.cuci+'%';
+  if(mieState.cuci >= 100){ toast('Ayam kinclong ✨'); show('mie-3'); }
+};
+
+/* --- MIE: tumis --- */
+let tumisDecay=null;
+function startTumisDecay(){
+  clearInterval(tumisDecay);
+  tumisDecay = setInterval(()=> {
+    if(mieState.tumis>0){ mieState.tumis = Math.max(0, mieState.tumis - 3); $('#bar-tumis').style.width = mieState.tumis+'%'; }
+  }, 520);
+}
+startTumisDecay();
+$('#btn-tumis').onclick = ()=>{
+  mieState.tumis = Math.min(100, mieState.tumis + 12);
+  $('#bar-tumis').style.width = mieState.tumis+'%';
+  if(mieState.tumis >= 100){ clearInterval(tumisDecay); toast('Bumbu harum! 🤤'); show('mie-4'); }
+};
+$('#btn-tumis-reset').onclick = ()=>{
+  mieState.tumis = 0; $('#bar-tumis').style.width='0%'; startTumisDecay(); toast('Ulang tumisnya ya 😅');
+};
+
+/* --- MIE: rebus --- */
+let rebusDecay=null;
+function startRebusDecay(){
+  clearInterval(rebusDecay);
+  rebusDecay = setInterval(()=> {
+    if(mieState.rebus>0){ mieState.rebus = Math.max(0, mieState.rebus - 4); $('#bar-rebus').style.width = mieState.rebus+'%'; }
+  }, 700);
+}
+startRebusDecay();
+$('#btn-rebus').onclick = ()=>{
+  mieState.rebus = Math.min(100, mieState.rebus + 18);
+  $('#bar-rebus').style.width = mieState.rebus+'%';
+  if(mieState.rebus >= 100){ clearInterval(rebusDecay); toast('Mie matang pas! 🍜'); show('mie-5'); }
+};
+
+/* --- MIE: sajikan --- */
+$('#btn-sajikan-mie').onclick = ()=>{
+  // go to final eat slide for mie
+  $('#bar-eat-mie').style.width = '100%';
+  $('#mie-eat-text').textContent = 'Level Kenyang: 100%';
+  show('mie-final');
+};
+
+/* --- MIE: makan (indikator berkurang) --- */
+let mieEatInterval = null;
+$('#btn-eat').onclick = ()=>{
+  // decrement gradually on clicks
+  let current = parseInt($('#bar-eat-mie').style.width) || 100;
+  // immediate visual reduce then set interval if still >0
+  current = Math.max(0, current - 20);
+  $('#bar-eat-mie').style.width = current + '%';
+  $('#mie-eat-text').textContent = current>0 ? 'Level Kenyang: '+current+'%' : '🍜 Habis dimakan!';
+  if(current === 0){
+    if(!mieDone){ mieDone = true; $('#mie-status').textContent='✔️ Selesai'; $('#card-mie').classList.add('disabled'); toast('Wah kenyang! 😋'); checkBothDone(); }
+  }
+};
+
+/* --- MATCHA: bubuk --- */
+$('#btn-bubuk').onclick = ()=>{
+  matState.bubuk = Math.min(100, matState.bubuk + 25);
+  $('#bar-bubuk').style.width = matState.bubuk+'%';
+  if(matState.bubuk >= 100){ toast('Bubuk masuk 🎉'); show('mat-2'); }
+};
+
+/* --- MATCHA: milk (range 40-70) --- */
+$('#btn-milk').onclick = ()=>{
+  const v = parseInt($('#milk-range').value,10);
+  if(v < 40 || v > 70){ toast('Tumpah!! 😱 atur 40–70'); return; }
+  matState.milk = v;
+  toast('Susu pas 👌');
+  show('mat-3');
+};
+
+/* --- MATCHA: aduk --- */
+$('#btn-aduk').onclick = ()=>{
+  matState.aduk = Math.min(100, matState.aduk + 17);
+  $('#bar-aduk').style.width = matState.aduk + '%';
+  if(matState.aduk >= 100){
+    $('#cup-emoji').textContent = '🍵';
+    $('#matcha-emoji').textContent = '🍵';
+    toast('Matcha kental siap! 🍵');
+    show('mat-4');
+  }
+};
+
+/* --- MATCHA: sajikan --- */
+$('#btn-add-ice').onclick = ()=>{
+  matState.ice = !matState.ice;
+  $('#btn-add-ice').textContent = matState.ice ? 'Hapus Es ❄️' : 'Tambah Es ❄️';
+};
+$('#btn-sajikan-mat').onclick = ()=>{
+  // go to final drink slide
+  $('#bar-drink-mat').style.width = '100%';
+  $('#mat-drink-text').textContent = 'Level Segar: 100%';
+  show('mat-final');
+};
+
+/* --- MATCHA: drink (indikator turun) --- */
+$('#btn-drink').onclick = ()=>{
+  let cur = parseInt($('#bar-drink-mat').style.width) || 100;
+  cur = Math.max(0, cur - 20);
+  $('#bar-drink-mat').style.width = cur + '%';
+  $('#mat-drink-text').textContent = cur>0 ? 'Level Segar: '+cur+'%' : '🍵 Habis diminum!';
+  if(cur === 0){
+    if(!matDone){ matDone = true; $('#matcha-status').textContent='✔️ Selesai'; $('#card-matcha').classList.add('disabled'); toast('Seger! 😋'); checkBothDone(); }
+  }
+};
+
+/* --- Check both done -> final WA --- */
+function checkBothDone(){
+  if(mieDone && matDone){
+    $('#final-wa-btn').disabled = false;
+    buildWA();
+    show('final');
+  } else {
+    // enable WA button only if both done (kept disabled)
+    $('#final-wa-btn').disabled = true;
+    show('home');
+  }
+}
+
+/* --- Build WA message --- */
+function buildWA(){
+  const bahan = [...mieState.bahan].join(', ') || '-';
+  const milk = matState.milk !== null ? matState.milk+'%' : '-';
+  const iceText = matState.ice ? 'dengan es' : 'tanpa es';
+  const msg = `Halo! 👋%0AAku baru aja masak Mie Ayam 🍜 dan bikin Matcha 🍵 di Dapur Virtual!%0A%0AMie — bahan: ${encodeURIComponent(bahan)}%0AMatcha — susu: ${milk}, ${encodeURIComponent(iceText)}%0A%0ACoba dong! 😋`;
+  const waNum = ''; // <-- isi nomor tujuan (contoh: 62812xxxx) jika mau langsung mengarah
+  const link = 'https://wa.me/' + (waNum || '') + '?text=' + msg;
+  $('#wa-link').href = link;
+  $('#final-wa-btn').onclick = ()=>{ buildWA(); show('final'); };
+}
+
+/* allow user to click final-wa-btn to jump final if both done */
+$('#final-wa-btn').onclick = ()=> { if(mieDone && matDone) { buildWA(); show('final'); } else toast('Selesaikan dulu kedua menu 😅'); };
+
+/* small safety: go home if user closes final */
+window.addEventListener('load', ()=>{ /* ready */ });
+</script>
+</body>
+</html>
+<!-- partial -->
+  <script  src="./script.js"></script>
+
+</body>
+</html>
